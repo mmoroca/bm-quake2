@@ -1,0 +1,40 @@
+#!/bin/sh
+#
+# configure — Configure bm-quake2 for Raspberry Pi 4 or Raspberry Pi 5 (AArch64)
+#
+# Wraps third_party/circle-v3d/configure so Circle, circle-v3d, and Mesa paths
+# stay synchronized in one command, and applies bm-quake2's required Circle
+# memory/heap defines in libs/circle/Config2.mk.
+#
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+CV3D_DIR="$SCRIPT_DIR/third_party/circle-v3d"
+
+if [ ! -x "$CV3D_DIR/configure" ]; then
+	echo "ERROR: third_party/circle-v3d is missing. Run: git submodule update --init --recursive" >&2
+	exit 1
+fi
+
+(cd "$CV3D_DIR" && ./configure "$@")
+
+# 1. Yamagi Quake II's static BSS (~48 MiB: rand QARY x2 + gl3_lms + BSP tables)
+#    plus statically linked Mesa (~13 MiB) puts _end at ~62 MiB, exceeding
+#    circle-v3d's default 32 MiB KERNEL_MAX_SIZE. Raise it to 80 MiB so the
+#    kernel stack and page tables stay well above _end.
+# 2. Extend Circle's CHeapAllocator bucket list up to 64 MiB (15 buckets) so
+#    freed multi-megabyte BSP/model/OGG/Mesa blocks are recycled instead of
+#    being permanently discarded by Circle's default 512 KiB bucket cap.
+# 3. Keep HEAP_DEFAULT_MALLOC at Circle's default (HEAP_LOW, <1 GiB) because
+#    Circle's BCM4343 Wi-Fi driver (addon/wlan/emmc.c & sdmalloc) passes
+#    malloc() buffers to 30-bit DMA_CHANNEL_NORMAL. Large CPU-only Quake II
+#    hunks are routed explicitly to HEAP_ANY in src/q2_sys_circle.cpp.
+CONFIG2="$CV3D_DIR/libs/circle/Config2.mk"
+if [ -f "$CONFIG2" ]; then
+	sed -i 's/-DKERNEL_MAX_SIZE=0x[0-9a-fA-F]\+/-DKERNEL_MAX_SIZE=0x5000000/' "$CONFIG2"
+	sed -i '/HEAP_BLOCK_BUCKET_SIZES=/d' "$CONFIG2"
+	printf 'DEFINE += -DHEAP_BLOCK_BUCKET_SIZES=0x40,0x100,0x400,0x1000,0x4000,0x10000,0x40000,0x80000,0x100000,0x200000,0x400000,0x800000,0x1000000,0x2000000,0x4000000\n' >> "$CONFIG2"
+fi
+
+echo "bm-quake2 configured via third_party/circle-v3d/Config.mk (KERNEL_MAX_SIZE=80 MiB, 64 MiB heap buckets)."
+echo "Next: make -j\$(nproc) libs && make -j\$(nproc)"

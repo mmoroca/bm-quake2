@@ -1,0 +1,14 @@
+Config.mk
+build/
+out/
+*.o
+*.d
+*.a
+*.elf
+*.img
+*.img.zip
+*.lst
+*.map
+*.hex
+*.cir
+*~

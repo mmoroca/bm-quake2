@@ -1,0 +1,11 @@
+# Example Wi-Fi configuration for bm-quake2 (copy to SD:/wpa_supplicant.conf)
+#
+# Also copy the Raspberry Pi Broadcom Wi-Fi firmware blobs (brcmfmac43455-* /
+# brcmfmac43456-*) into SD:/firmware/ (see README.md).
+
+country=ES
+
+network={
+	ssid="YOUR_WIFI_SSID"
+	psk="YOUR_WIFI_PASSWORD"
+}

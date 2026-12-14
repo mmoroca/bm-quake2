@@ -1,0 +1,18 @@
+# Optional network configuration for bm-quake2 (copy to SD:/net.conf)
+#
+# All keys are optional and case-insensitive. Lines starting with '#' or ';'
+# are ignored. If SD:/net.conf is absent, bm-quake2 defaults to:
+#   mode=auto (Wi-Fi if SD:/wpa_supplicant.conf exists, otherwise Ethernet)
+#   DHCP + hostname=bm-quake2
+
+# Interface selection: auto | wifi | ethernet | off
+mode = auto
+
+# Custom DHCP / network hostname
+hostname = bm-quake2
+
+# Uncomment to use a static IPv4 address instead of DHCP:
+# ip = 192.168.1.50
+# netmask = 255.255.255.0
+# gateway = 192.168.1.1
+# dns = 1.1.1.1

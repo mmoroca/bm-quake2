@@ -1,0 +1,8 @@
+[submodule "third_party/circle-v3d"]
+	path = third_party/circle-v3d
+	url = https://github.com/mmoroca/circle-v3d.git
+	branch = main
+[submodule "third_party/yquake2"]
+	path = third_party/yquake2
+	url = https://github.com/yquake2/yquake2.git
+	branch = master
