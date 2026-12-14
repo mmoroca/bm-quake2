@@ -6,7 +6,7 @@
 
 Está construido sobre [**circle-v3d**](https://github.com/mmoroca/circle-v3d) ([Circle](https://github.com/rsta2/circle) 51.1.1 + Mesa 27 Gallium V3D OpenGL ES 3.1 / EGL 1.5 *zero-copy* enlazado estáticamente) y [**Yamagi Quake II**](https://github.com/yquake2/yquake2) (`QUAKE2_8_70`) sin modificar.
 
-> **Los datos del juego no están incluidos.** Debes aportar tu propia copia legal de Quake II (`baseq2/pak0.pak`, `baseq2/players/` y opcionalmente `baseq2/music/trackXX.ogg`) o el `pak0.pak` de la demo *shareware* en la tarjeta SD.
+> **Prueba rápida (imagen SD con demo shareware):** Las imágenes `.img.zip` publicadas en *GitHub Releases* incluyen la **demo shareware oficial de Quake II v3.14** (`baseq2/pak0.pak`, `baseq2/players/` y el texto íntegro `QUAKE2_DEMO_LICENSE.txt` / `baseq2/license.txt` de id Software, redistribuidos gratuitamente al amparo de la Sección 3 del acuerdo de licencia de la demo) para grabar y jugar desde el primer minuto. Los datos de la versión comercial **no** están incluidos: para jugar al juego completo sustituye `baseq2/pak0.pak` y copia `pak1.pak`, `pak2.pak`, `players/` y opcionalmente `music/trackXX.ogg` desde tu copia legal de Quake II.
 
 ---
 
@@ -285,12 +285,18 @@ mkdir -p out && cp kernel_2712.img out/kernel_2712.img
 
 **Opción A — Generar una imagen SD MBR+FAT32 arrancable (sin `sudo`):**
 ```bash
+# Imagen lista para arrancar (2 GiB) con kernels Pi 4 + Pi 5, firmware Wi-Fi y
+# la demo shareware oficial de Quake II v3.14 (verificada por SHA-256 + license.txt):
 ./scripts/make-sd-image.sh \
   --output out/bm-quake2-sd.img \
-  --size-mb 128 \
-  --wifi-firmware /ruta/a/blobs-wifi-brcm   # opcional
+  --size-mb 2048 \
+  --with-demo \
+  --zip
+
+# O bien generar una imagen con /baseq2/ vacío (o incluir --baseq2 /ruta/a/baseq2):
+./scripts/make-sd-image.sh --output out/bm-quake2-sd.img --size-mb 2048
 ```
-Graba `out/bm-quake2-sd.img` en tu tarjeta SD y copia `baseq2/pak0.pak` y `baseq2/players/` dentro de `/baseq2/` en la partición FAT32.
+Graba la imagen `.img` (o directamente el `.img.zip` con Raspberry Pi Imager / Balena Etcher) en tu tarjeta SD. Si usaste `--with-demo`, arranca directamente en la demo de 3 niveles (incluyendo modelos de jugador para multijugador); para pasar a la versión completa después, solo tienes que sustituir `/baseq2/pak0.pak` y copiar tus `pak1.pak`, `pak2.pak`, `players/` y opcionalmente `music/*.ogg`.
 
 **Opción B — Inicializar o actualizar una tarjeta SD FAT32 ya montada:**
 ```bash

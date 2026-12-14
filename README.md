@@ -6,7 +6,7 @@
 
 It is built on top of [**circle-v3d**](https://github.com/mmoroca/circle-v3d) ([Circle](https://github.com/rsta2/circle) 51.1.1 + statically linked Mesa 27 Gallium V3D OpenGL ES 3.1 / EGL 1.5 zero-copy) and unmodified upstream [**Yamagi Quake II**](https://github.com/yquake2/yquake2) (`QUAKE2_8_70`).
 
-> **Game assets are not included.** You must supply your own legal copy of Quake II (`baseq2/pak0.pak`, `baseq2/players/`, and optionally `baseq2/music/trackXX.ogg`) or the Quake II shareware demo `pak0.pak` on the SD card.
+> **Quick Try (Shareware Demo SD Image):** Pre-built GitHub Release `.img.zip` images include the official **Quake II v3.14 Shareware Demo** (`baseq2/pak0.pak`, `baseq2/players/`, and id Software's verbatim `QUAKE2_DEMO_LICENSE.txt` / `baseq2/license.txt`, redistributed free of charge under Section 3 of the Demo License Agreement) so you can flash and play immediately. Full retail game assets are **not** included — to play the full game, replace `baseq2/pak0.pak` and copy `pak1.pak`, `pak2.pak`, `players/`, and optional `music/trackXX.ogg` from your legal copy of Quake II.
 
 ---
 
@@ -285,12 +285,18 @@ mkdir -p out && cp kernel_2712.img out/kernel_2712.img
 
 **Option A — Create a bootable MBR+FAT32 SD card image (no `sudo` required):**
 ```bash
+# Ready-to-boot 2 GiB image with Pi 4 + Pi 5 kernels, Wi-Fi firmware, and
+# the official Quake II v3.14 Shareware Demo (SHA-256 verified + license.txt):
 ./scripts/make-sd-image.sh \
   --output out/bm-quake2-sd.img \
-  --size-mb 128 \
-  --wifi-firmware /path/to/brcm-wifi-blobs   # optional
+  --size-mb 2048 \
+  --with-demo \
+  --zip
+
+# Or build an image with empty /baseq2/ (or embed your local --baseq2 /path/to/baseq2):
+./scripts/make-sd-image.sh --output out/bm-quake2-sd.img --size-mb 2048
 ```
-Flash `out/bm-quake2-sd.img` to your SD card, then copy `baseq2/pak0.pak` and `baseq2/players/` into `/baseq2/` on the FAT32 partition.
+Flash the resulting `.img` (or `.img.zip` with Raspberry Pi Imager / Balena Etcher) to your SD card. If you used `--with-demo`, it boots straight into the 3-level Quake II Shareware Demo (including multiplayer player models); to upgrade to the retail game later, replace `/baseq2/pak0.pak` and copy your retail `pak1.pak`, `pak2.pak`, `players/`, and optional `music/*.ogg`.
 
 **Option B — Initialize or update an already-mounted FAT32 SD card:**
 ```bash
